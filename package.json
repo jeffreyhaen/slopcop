@@ -1,6 +1,6 @@
 {
   "name": "@jeffreyhaen/slopcop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check Git changes against your own rules, checkers and model reviews.",
   "license": "MIT",
   "author": "Jeffrey Haen",

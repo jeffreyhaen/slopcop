@@ -101,7 +101,7 @@ Add `--debug` for model input, answer and errors under `findings[].debug` (per f
 
 ## Configure a model adapter
 
-SlopCop doesn't ship a model adapter. Use your executable or [build one](../skills/craft-slopcop-adapter/SKILL.md) that implements the protocol below.
+SlopCop doesn't ship a model adapter. Use your executable or [build one](https://github.com/jeffreyhaen/slopcop/blob/main/skills/craft-slopcop-adapter/SKILL.md) that implements the protocol below.
 
 For rules with a provider/model ID, set `modelAdapter` in `~/.slopcop/profile.json` (`%USERPROFILE%\.slopcop\profile.json` on Windows). Replace the example path with the absolute path to your script:
 

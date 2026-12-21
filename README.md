@@ -35,7 +35,7 @@ Omit `-g` to install the skill for the current project only.
 
 ## Run your first check
 
-1. [Configure your model adapter](docs/models.md#configure-a-model-adapter) in `~/.slopcop/profile.json`. If you don't have one, use the [adapter skill](skills/craft-slopcop-adapter/SKILL.md) to build one for your provider. This example requires an adapter that supports scan reviews.
+1. [Configure your model adapter](docs/models.md#configure-a-model-adapter) in `~/.slopcop/profile.json`. If you don't have one, use the [adapter skill](https://github.com/jeffreyhaen/slopcop/blob/main/skills/craft-slopcop-adapter/SKILL.md) to build one for your provider. This example requires an adapter that supports scan reviews.
 2. In a trusted Git checkout with at least one commit, save the [release note review rule](docs/profiles.md#configure-a-scan-review) as `.slopcop/profile.json`. Replace `provider/model` with a model your adapter supports.
 3. Add or edit `release-notes/next.md`. From the checkout root, inspect the rule and run the review:
 
@@ -65,7 +65,7 @@ Use `--show-reviews` for all review questions and `--json` for a machine-readabl
 - [AI reviews](docs/models.md): choose review levels, set budgets and resume interrupted scans.
 - [Shared profiles](docs/profiles.md#share-extend-or-override): reuse private rules across projects with `extends` or load a local [checker bundle](docs/profiles.md#load-a-local-checker-bundle).
 - [Project commands](docs/profiles.md#run-a-project-command) run only with `--commands`.
-- Agent skills: [run checks](skills/slopcop/SKILL.md), [write rules](skills/craft-slopcop-rule/SKILL.md), [build a model adapter](skills/craft-slopcop-adapter/SKILL.md).
+- Agent skills: [run checks](https://github.com/jeffreyhaen/slopcop/blob/main/skills/slopcop/SKILL.md), [write rules](https://github.com/jeffreyhaen/slopcop/blob/main/skills/craft-slopcop-rule/SKILL.md), [build a model adapter](https://github.com/jeffreyhaen/slopcop/blob/main/skills/craft-slopcop-adapter/SKILL.md).
 
 ## Development
 

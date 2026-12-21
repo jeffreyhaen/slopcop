@@ -17,19 +17,13 @@
     "cli.mjs",
     "defaults.json",
     "src/*.mjs",
-    "adapters/pi-native-adapter/cli.mjs",
-    "adapters/pi-native-adapter/src/*.mjs",
-    "adapters/pi-native-adapter/README.md",
+    "CHANGELOG.md",
     "docs/*.md",
     "assets/slopcop-header.png"
   ],
   "publishConfig": { "access": "public" },
   "scripts": {
-    "test": "node --test test/*.test.mjs adapters/pi-native-adapter/test/*.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "prepublishOnly": "npm test"
-  },
-  "dependencies": { "@earendil-works/pi-coding-agent": "1.10.0" },
-  "overrides": {
-    "@earendil-works/pi-coding-agent": { "minimatch": "11.0.10", "semver": "7.8.6" }
   }
 }

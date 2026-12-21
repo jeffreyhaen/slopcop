@@ -184,16 +184,11 @@ test('scan reviews consolidate hints, report distinct changed locations, and res
   put(join(repo,'src','source.hint'), 'write\n'.repeat(20));
   put(join(repo,'src','related.txt'), 'effect\n'.repeat(9));
   const adapter = join(home,'scan.mjs');
-  const evidence = new URL('../adapters/pi-native-adapter/src/evidence.mjs',import.meta.url).href;
-  put(adapter,`import assert from 'node:assert/strict'; import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { scanEvidence } from ${JSON.stringify(evidence)};
-const request = JSON.parse(readFileSync(0,'utf8'));
-const dir = mkdtempSync(request.scan.index+'-');
-try {
-  const patch = readFileSync(scanEvidence(request,dir,performance.now()+10000).patchPath,'utf8');
-  assert.match(patch,/^-Removed effect$/m);
-  assert.ok(patch.includes('--- /dev/null') && patch.includes('+effect'));
-} finally { rmSync(dir,{recursive:true}); }
+  put(adapter,`import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+const {scan} = JSON.parse(readFileSync(0,'utf8'));
+const {files} = JSON.parse(readFileSync(scan.index,'utf8'));
+assert.deepEqual(files['src/old.txt'].removed,[[1,1]]);
+assert.equal(files['src/related.txt'].untracked,true);
 const findings = Array.from({length:9},(_,i) => ({path:'src/related.txt',line:i+1,reason:'Incomplete write'}));
 findings.push({path:'src/old.txt',line:1,side:'old',reason:'Removed recovery'});
 findings.push(findings[0],{path:'src/unchanged.txt',line:1,reason:'Not a diff location'});

@@ -100,6 +100,9 @@ export async function evaluate(profile, rule, finding, workspace, debug, scan) {
   }
   const { type, env = [], timeoutMs = type === 'agent' ? 120_000 : 30_000, maxContextChars = 4_000 } = profile;
   const { command, args = [] } = profile;
+  if (profile.provider && !command) {
+    throw new Error('No model adapter configured. Set modelAdapter in a trusted profile to run AI reviews.');
+  }
   if (typeof command !== 'string' || !command.trim() || command.includes('\0')) {
     throw new Error('Model profile command must be an executable path or name.');
   }

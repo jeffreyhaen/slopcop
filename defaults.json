@@ -1,5 +1,4 @@
 {
   "version": 1,
-  "reviewBudget": { "timeoutMs": 120000, "toolCalls": 40 },
-  "modelAdapter": { "command": "node", "args": ["./adapters/pi-native-adapter/cli.mjs"] }
+  "reviewBudget": { "timeoutMs": 120000, "toolCalls": 40 }
 }

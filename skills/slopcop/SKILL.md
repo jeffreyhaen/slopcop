@@ -6,7 +6,7 @@ compatibility: Requires slopcop on PATH, Node.js 24+, Git and a profile with ena
 
 # SlopCop
 
-Run `slopcop` directly. Use `slopcop --help` for the installed CLI's options. If the command is missing, report that prerequisite rather than silently installing anything. Run `slopcop list` in the target checkout first. No rules are bundled. If none are enabled, report the missing configuration rather than inventing rules or treating the scan as clean.
+Run `slopcop` directly. Use `slopcop --help` for the installed CLI's options. If the command is missing, report that prerequisite rather than silently installing anything. Run `slopcop list` in the target checkout first. Users supply rules, checkers and model adapters. If no rules are enabled, report the missing configuration rather than inventing rules or treating the scan as clean.
 
 ## Development playbook
 

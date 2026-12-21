@@ -2,7 +2,7 @@
 
 Use the same JSON format for rules you want on your machine and rules that travel with a checkout. SlopCop reads these layers in order:
 
-1. [Review budgets and the Pi Native adapter command](../defaults.json). No rules or checkers are included.
+1. [Default review budgets](../defaults.json). No rules, checkers or adapters are included.
 2. `.slopcop/profile.json` in your home directory (`%USERPROFILE%` on Windows).
 3. `.slopcop/profile.json` at the target Git root, including when you use `--repo` or run from a subdirectory.
 4. An explicit `--config PATH`, if supplied.
@@ -114,7 +114,7 @@ An override replaces the entire list. Use `slopcop list --json` to inspect the e
 
 Set `"review": {"unit":"scan","trigger":"always"}` on an `extraRules` entry with `methods: ["review"]`, an agent model, and explicit `paths`. It needs no checker. For `"trigger":"candidates"`, register or use a checker for the rule instead. Only `kind: "review"` hints in scope activate it; zero hints or a failed checker don't trigger a session. An agent model alone does not make a rule a scan review.
 
-For example, to review changed release notes, replace `provider/model` below with a model available to your adapter:
+To review changed release notes, [configure a model adapter](models.md#configure-a-model-adapter) in your home profile. In the project profile below, replace `provider/model` with a model available to that adapter:
 
 ```json
 {

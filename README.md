@@ -4,9 +4,9 @@
   <img src="assets/slopcop-header.png" alt="SlopCop">
 </p>
 
-SlopCop is a CLI for coding agents to check Git changes against your team's rules. It combines source checkers, project commands and optional AI reviews in one report.
+SlopCop is a CLI for coding agents to check their own Git changes against your rules before opening a pull request. Checkers flag patterns in the code. AI reviewers investigate questions that need context and report concerns on specific lines.
 
-**Bring your own rules and checkers.** SlopCop ships with neither. You can keep them in a private profile outside the checkout. [Pi Native](adapters/pi-native-adapter/README.md) is the only included model adapter. You can use a different backend or run without AI.
+**Bring your own rules, checkers and model adapter.** SlopCop ships with none of them. You choose what to check, which model reviews it and what that model can read. You can keep all three in a private checkout.
 
 ## Install
 
@@ -35,17 +35,22 @@ Omit `-g` to install the skill for the current project only.
 
 ## Run your first check
 
-1. In a trusted Git checkout with at least one commit, [create a profile and checker](docs/profiles.md#add-a-rule-to-one-project). The walkthrough uses a release note as a small example and requires no model.
-2. Inspect your rules, then check your changes from the target checkout root:
+1. [Configure your model adapter](docs/models.md#configure-a-model-adapter) in `~/.slopcop/profile.json`. If you don't have one, use the [adapter skill](skills/craft-slopcop-adapter/SKILL.md) to build one for your provider. This example requires an adapter that supports scan reviews.
+2. In a trusted Git checkout with at least one commit, save the [release note review rule](docs/profiles.md#configure-a-scan-review) as `.slopcop/profile.json`. Replace `provider/model` with a model your adapter supports.
+3. Add or edit `release-notes/next.md`. From the checkout root, inspect the rule and run the review:
 
    ```sh
    slopcop list
-   slopcop check diff --base HEAD --config .slopcop/profile.json
+   slopcop check diff --base HEAD --config .slopcop/profile.json --mode ai --show-reviews
    ```
 
-`--config` authorizes that profile to run. Review it and its dependencies first. Checkers run as you, even in fast mode. To reuse a private profile across projects, load it from `~/.slopcop/profile.json` with [`extends`](docs/profiles.md#share-extend-or-override). For a trusted local JavaScript module that supplies rules and analyzers together, use a [checker bundle](docs/profiles.md#load-a-local-checker-bundle).
+The rule asks whether the notes omit a required upgrade step. It runs on matching paths without a checker. For a more targeted review, [write a checker](docs/profiles.md#add-a-rule-to-one-project) that flags candidates for the model to investigate.
 
-`check diff` includes staged, unstaged and nonignored untracked changes. Use `--base origin/main` or your actual target ref to include branch commits. For the entire checkout without AI, run `slopcop check checkout --mode fast` with the same profile.
+`--config` authorizes the profile to run. Review it and its dependencies first. Checkers and adapters run as you. Use a provider approved for your source.
+
+## Check changes during development
+
+`check diff` includes staged, unstaged and nonignored untracked changes. It defaults to fast checks without models. Add `--mode ai --level standard` when finishing a task. Before a pull request, use `--base origin/main` or your actual target ref with `--mode ai` to run both review levels across the branch. `check checkout` reviews the entire checkout with AI by default.
 
 ## Read the result
 
@@ -55,15 +60,16 @@ Omit `-g` to install the skill for the current project only.
 
 Use `--show-reviews` for all review questions and `--json` for a machine-readable report. Reports can include source excerpts.
 
-## Optional features
+## Configuration
 
+- [AI reviews](docs/models.md): choose review levels, set budgets and resume interrupted scans.
+- [Shared profiles](docs/profiles.md#share-extend-or-override): reuse private rules across projects with `extends` or load a local [checker bundle](docs/profiles.md#load-a-local-checker-bundle).
 - [Project commands](docs/profiles.md#run-a-project-command) run only with `--commands`.
-- [AI reviews](docs/models.md) are off by default for diffs and on by default for checkouts. Only rules with a configured model can call one. Pi Native scan agents can use Bash. Use trusted checkouts and providers approved for your source.
 - Agent skills: [run checks](skills/slopcop/SKILL.md), [write rules](skills/craft-slopcop-rule/SKILL.md), [build a model adapter](skills/craft-slopcop-adapter/SKILL.md).
 
 ## Development
 
-From the SlopCop checkout, run `npm ci` and `npm test` to verify the CLI and Pi Native without live model credentials. Use `npm pack --dry-run` to inspect the npm package contents.
+From the SlopCop checkout, run `npm ci` and `npm test` to verify the CLI with synthetic rules and adapters. No model credentials are needed. Use `npm pack --dry-run` to inspect the npm package contents.
 
 To use your local CLI and skill while developing:
 
@@ -74,9 +80,16 @@ npx skills add . --skill slopcop -g
 
 ### Releasing
 
-[CI](.github/workflows/ci.yml) tests the CLI and Pi Native on Linux and Windows and installs the packed CLI. The [release workflow](.github/workflows/release.yml) only publishes from a public repository on a `vX.Y.Z` tag matching `package.json` and pointing to a commit on `main`.
+1. Move the `Unreleased` entries in [CHANGELOG.md](CHANGELOG.md) under `## [X.Y.Z] - YYYY-MM-DD`.
+2. Bump `version` in `package.json` and `package-lock.json` with `npm version X.Y.Z --no-git-tag-version`.
+3. Commit on `main` as `chore: release vX.Y.Z`, then tag and push:
 
-Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `jeffreyhaen/slopcop`, workflow `release.yml`, with direct publishing enabled. No npm token is required. Push the version tag to rerun CI, publish the package and create the GitHub release. An existing npm version or GitHub release is skipped.
+```sh
+git tag -a vX.Y.Z -m "Release vX.Y.Z"
+git push --follow-tags
+```
+
+Pushing the tag runs the [release workflow](.github/workflows/release.yml). It tests the CLI on Linux and Windows, verifies the version, publishes to npm and creates a GitHub release with the matching [CHANGELOG.md](CHANGELOG.md) section as its body. Existing npm versions and GitHub releases are left untouched on reruns.
 
 ## License
 

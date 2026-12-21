@@ -44,7 +44,7 @@ export function parseModel(model, field, inline = false) {
   if (!isObject(model)) { throw Error(`Expected object: ${field}`); }
   if (!['decision', 'llm', 'agent'].includes(model.type)) { throw Error(`Expected decision, llm or agent: ${field}.type`); }
   if (model.thinkingLevel !== undefined && (model.type === 'decision' || !reasoningLevels.includes(model.thinkingLevel))) {
-    throw Error(`Expected a Pi reasoning level for an LLM or agent: ${field}.thinkingLevel`);
+    throw Error(`Expected a supported reasoning level for an LLM or agent: ${field}.thinkingLevel`);
   }
   if (!inline && !('provider' in model || 'modelId' in model)) {
     if (model.type === 'agent') { throw Error(`Agent needs a provider/model ID: ${field}`); }

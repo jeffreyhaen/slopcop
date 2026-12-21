@@ -27,7 +27,8 @@ Check options:
 --checkpoint PATH saves completed AI reviews and reuses them on the same scan.
 --commands executes explicitly configured build, lint or behavior commands.
 
-No rules are included. Define extraRules or load a trusted checkerBundle in your user profile.
+No rules, checkers or adapters are included. Define extraRules or load a trusted checkerBundle
+in your user profile. Configure modelAdapter for provider/model reviews.
 Loads .slopcop/profile.json from your home and the repository, then optional --config.
 To run a discovered repository profile, trust its root in your user profile (trustedRepositories)
 or explicitly select that profile with --config. Only scan trusted checkouts.

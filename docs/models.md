@@ -4,7 +4,7 @@ A finding review answers a question about one existing finding. A scan review gi
 
 ## Run a model review
 
-1. Set up [Pi Native](../adapters/pi-native-adapter/README.md) or [configure your own adapter](#use-a-different-backend). Pi Native scan agents can use Bash. Only run on trusted checkouts.
+1. [Configure your own adapter](#configure-a-model-adapter) in your home profile. Use a provider approved for your source and a trusted checkout.
 2. Define your own rule and model, for example the [release note scan](profiles.md#configure-a-scan-review). Save the profile as `.slopcop/profile.json` in your target checkout.
 3. From the target checkout root, inspect the rules and run the reviewed profile:
 
@@ -13,7 +13,7 @@ A finding review answers a question about one existing finding. A scan review gi
    slopcop check diff --base HEAD --mode ai --config .slopcop/profile.json
    ```
 
-`check checkout` enables AI review by default. Use `check checkout --mode fast` to scan the whole checkout without models. Only models assigned to rules are called. SlopCop runs up to five reviews concurrently per provider, shared across models and reviewer types. Each provider starts scan reviews first so longer scans can overlap with individual findings. Custom adapters share a separate pool of five. There is no fallback model or scan-wide limit on assessments.
+`check checkout` enables AI review by default. Use `check checkout --mode fast` to scan the whole checkout without models. Only models assigned to rules are called. SlopCop runs up to five reviews concurrently per provider, shared across models and reviewer types. Each provider starts scan reviews first so longer scans can overlap with individual findings. Named models that run a command without a provider share a separate pool of five. There is no fallback model or scan-wide limit on assessments.
 
 SlopCop retries a provider error, rate limit or per-finding timeout once. A rate limit pauses new calls to that provider for five seconds. A model route stops taking new reviews after three consecutive failures; a successful review resets the count before that threshold. Scan deadlines are not retried and do not count toward route failures.
 
@@ -99,9 +99,11 @@ When reported by the adapter, `turns`, `toolCalls`, `tokens`, `modelMs` and `too
 
 Add `--debug` for model input, answer and errors under `findings[].debug` (per finding) or `scanReviews[].debug` (per scan). Skip reasons such as `models-not-enabled` and `no-candidates` explain why no job ran. Scan assessment usage reports tool calls, output bytes and token totals when the adapter supplies them. Diagnostics don't change which models run. Keep these reports private: they can contain source.
 
-## Use a different backend
+## Configure a model adapter
 
-For rules with a provider/model ID, the adapter command comes from [`defaults.json`](../defaults.json). Override it in a trusted user or project profile, or via `--config`:
+SlopCop doesn't ship a model adapter. Use your executable or [build one](../skills/craft-slopcop-adapter/SKILL.md) that implements the protocol below.
+
+For rules with a provider/model ID, set `modelAdapter` in `~/.slopcop/profile.json` (`%USERPROFILE%\.slopcop\profile.json` on Windows). Replace the example path with the absolute path to your script:
 
 ```json
 {"version":1,"modelAdapter":{"command":"node","args":["/absolute/path/to/review.mjs"]}}
@@ -111,12 +113,12 @@ SlopCop appends the provider and model ID as two separate arguments, after `args
 
 For `llm` or `decision`, define a named profile with `command` and `args` instead of `modelId`. Use a trusted executable. It runs without a shell and isn't sandboxed. Relative file paths in `args` resolve from the CLI installation directory. The adapter reads one UTF-8 JSON request from stdin through EOF and writes one JSON reply to stdout, then exits successfully. Return `{"error":"rate-limit"}` to signal a rate limit. See [`src/models.mjs`](../src/models.mjs) for the common request fields and errors.
 
-- **Version 1** is unchanged: one `finding`, a reply such as `{"verdict":"unknown"}`, and a 16 KiB reply limit.
-- **Version 2** is for scan reviews. It has `type: "agent"`, the same `rule` and `workspace.root`, and a `scan` object in place of `finding`. `scan` contains `kind`, `revision` (`null` for checkout), `trigger`, `paths` when set, file and candidate counts, `budget` (`timeoutMs`, `toolCalls`), and an absolute `index` path. SlopCop enforces the timeout; the adapter must enforce the tool call limit. The temporary JSON index has `files` keyed by repo-relative path, with inclusive new `ranges`, old `removed` ranges and new-side `deletions` anchors. An untracked file in a diff has `untracked: true`. The index also has `candidates` keyed by rule ID. The host filters the index by the rule's `paths`, including exclusions. Only positive globs are forwarded in `scan.paths`, omitted if there are none. The index is local to the run; don't send it wholesale to the model.
+- **Finding review** (`version: 1`): the adapter receives one `finding` and returns a verdict such as `{"verdict":"unknown"}`. The reply limit is 16 KiB.
+- **Scan review** (`version: 2`): the adapter receives `type: "agent"`, `rule`, `workspace.root` and a `scan` object in place of `finding`. `scan` contains `kind`, `revision` (`null` for checkout), `trigger`, `paths` when set, file and candidate counts, `budget` (`timeoutMs`, `toolCalls`), and an absolute `index` path. SlopCop enforces the timeout; the adapter must enforce the tool call limit. The temporary JSON index has `files` keyed by repo-relative path, with inclusive new `ranges`, old `removed` ranges and new-side `deletions` anchors. An untracked file in a diff has `untracked: true`. The index also has `candidates` keyed by rule ID. The host filters the index by the rule's `paths`, including exclusions. Only positive globs are forwarded in `scan.paths`, omitted if there are none. The index is local to the run; don't send it wholesale to the model.
 
 Both versions can return an optional `usage` object with nonnegative integer values for `turns`, `toolCalls`, `textBytes`, `tokens`, `modelMs` and `toolMs` for that attempt.
 
-A v2 adapter can return up to 128 KiB. It must include `verdict` (`clear`, `concern`, `unknown`), `coverage` (`complete` or `partial`) and `findings`; `reason` can explain the overall result or incomplete coverage. Set `budgetStop` to `tool-calls` only when that limit stopped tool use. Use `concern` when there are findings. For example, on a diff:
+A scan review reply can be up to 128 KiB. It must include `verdict` (`clear`, `concern`, `unknown`), `coverage` (`complete` or `partial`) and `findings`; `reason` can explain the overall result or incomplete coverage. Set `budgetStop` to `tool-calls` only when that limit stopped tool use. Use `concern` when there are findings. For example, on a diff:
 
 ```json
 {
@@ -127,4 +129,4 @@ A v2 adapter can return up to 128 KiB. It must include `verdict` (`clear`, `conc
 }
 ```
 
-Omit `side` for checkout; it defaults to `new` for diff. Each location must be in the selected scan and on a changed line for diff. SlopCop removes identical findings and keeps any valid findings from a mixed reply, with partial coverage if it discarded invalid locations. An incompatible v1-only adapter fails visibly on v2 jobs; there is no fallback to per-finding sessions.
+Omit `side` for checkout; it defaults to `new` for diff. Each location must be in the selected scan and on a changed line for diff. SlopCop removes identical findings and keeps any valid findings from a mixed reply, with partial coverage if it discarded invalid locations. If the adapter only supports finding reviews, scan reviews fail. SlopCop does not fall back to reviewing individual findings.

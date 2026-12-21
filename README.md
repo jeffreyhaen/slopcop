@@ -1,5 +1,10 @@
 # SlopCop
 
+[![ci](https://github.com/jeffreyhaen/slopcop/actions/workflows/ci.yml/badge.svg)](https://github.com/jeffreyhaen/slopcop/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/%40jeffreyhaen%2Fslopcop.svg)](https://www.npmjs.com/package/@jeffreyhaen/slopcop)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![node](https://img.shields.io/badge/node-%3E%3D24-brightgreen.svg)](package.json)
+
 <p align="center">
   <img src="assets/slopcop-header.png" alt="SlopCop">
 </p>

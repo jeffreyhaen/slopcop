@@ -5,10 +5,18 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
 const profilePath = root => join(root, '.slopcop', 'profile.json');
 
+function matchesRoot(path, root) {
+  if (relative(path, root) === '') { return true; }
+  if (process.platform !== 'win32') { return false; }
+  try {
+    return relative(realpathSync(path), path) === '' && realpathSync.native(path) === root;
+  } catch { return false; }
+}
+
 export function profileLayers(root, config, execute) {
   const user = profilePath(homedir());
   const project = root && profilePath(root);
-  const explicit = config && realpathSync(config);
+  const explicit = config && realpathSync.native(config);
   const layers = [];
   const loaded = new Set();
   const visiting = new Set();
@@ -16,7 +24,7 @@ export function profileLayers(root, config, execute) {
   let checkerBundle;
 
   function load(file, userProfile = false) {
-    const path = realpathSync(file);
+    const path = realpathSync.native(file);
     if (loaded.has(path)) { return; }
     if (visiting.has(path)) { throw Error(`Circular profile reference: ${path}`); }
     visiting.add(path);
@@ -36,7 +44,7 @@ export function profileLayers(root, config, execute) {
       if (!userProfile || !Array.isArray(entries) || !entries.every(p => typeof p === 'string' && isAbsolute(p))) {
         throw Error(`trustedRepositories is only valid in the user profile and requires absolute checkout roots: ${path}`);
       }
-      trusted = root && entries.some(p => relative(p,root) === '');
+      trusted = root && entries.some(p => matchesRoot(p, root));
       delete profile.trustedRepositories;
     }
     if (Object.hasOwn(profile, 'extends')) {
@@ -52,7 +60,7 @@ export function profileLayers(root, config, execute) {
   load(fileURLToPath(new URL('../defaults.json', import.meta.url)));
   if (lstatSync(user,{throwIfNoEntry:false})) { load(user, true); }
   if (project && lstatSync(project,{throwIfNoEntry:false})) {
-    const path = realpathSync(project);
+    const path = realpathSync.native(project);
     if (execute && !trusted && explicit !== path && !loaded.has(path)) {
       throw Error(`Repository profile is not trusted: ${project}. Review it, then pass --config "${project}" or add the checkout root to trustedRepositories in ${user}.`);
     }

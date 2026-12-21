@@ -2,6 +2,12 @@
 
 A finding review answers a question about one existing finding. A scan review gives one agent one rule to investigate across the selected diff or checkout. It can return multiple findings. Neither type produces hard errors; hard findings are never sent to a model.
 
+## Choose a review strategy
+
+Use a **finding review** when you can identify what to ask the model about. A checker can flag newly added comments, for example, and the model can judge whether each comment explains a decision or just repeats the code. A rule can also generate review questions from matching paths without a checker.
+
+Use a **scan review** when finding the problem is part of the job. For example, an agent can investigate whether a change puts a responsibility in the wrong component by looking across changed files and reading unchanged code for context. Checker hints can give it a starting point without limiting it to those locations.
+
 ## Run a model review
 
 1. [Configure your own adapter](#configure-a-model-adapter) in your home profile. Use a provider approved for your source and a trusted checkout.

@@ -11,6 +11,8 @@
 
 SlopCop is a CLI for coding agents to check their own Git changes against your rules before opening a pull request. Checkers flag patterns in the code. AI reviewers investigate questions that need context and report concerns on specific lines.
 
+Code can compile and pass tests while still violating your team’s engineering standards. `AGENTS.md` tells agents what to follow; SlopCop gives them a way to check their own changes against those standards.
+
 **Bring your own rules, checkers and model adapter.** SlopCop ships with none of them. You choose what to check, which model reviews it and what that model can read. You can keep all three in a private checkout.
 
 ## Install
@@ -57,7 +59,17 @@ The rule asks whether the notes omit a required upgrade step. It runs on matchin
 
 `check diff` includes staged, unstaged and nonignored untracked changes. It defaults to fast checks without models. Add `--mode ai --level standard` when finishing a task. Before a pull request, use `--base origin/main` or your actual target ref with `--mode ai` to run both review levels across the branch. `check checkout` reviews the entire checkout with AI by default.
 
-## Read the result
+## The output
+
+Here's what an AI warning looks like when the review finds a missing upgrade step:
+
+```text
+WARNING project.notes release-notes/next.md:1  The notes omit the required restart after upgrading. [AI review; provider/model: concern]
+SCAN REVIEW project.notes: concern; 0 candidate(s), 1 finding(s)
+1 warning · 1 file in scope · model assessments attempted: 1 · exit 0
+```
+
+This AI warning doesn't block the check. It tells the agent where to investigate. The agent can fix the release notes and rerun the check; SlopCop reports findings but doesn't apply fixes.
 
 - Exit `0`: nothing blocked. Use `--verbose` to see which rules applied and what wasn't verified.
 - Exit `1`: a checker reported an error or a project command failed.

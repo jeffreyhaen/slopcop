@@ -1,6 +1,6 @@
 # SlopCop
 
-SlopCop is built for agents, not humans. Coding agents use the `slopcop` CLI alongside builds and tests to check their own changes against team or project rules before opening a PR. The CLI shows what needs fixing and what needs a closer look. SlopCop reports findings rather than editing code.
+SlopCop is built for agents, not humans. Coding agents use the `slopcop` CLI alongside builds and tests to check their own changes against team or project rules before opening a PR. The CLI shows what needs fixing and what needs a closer look. SlopCop reports findings rather than editing code. This is the public opensource repo of slopcop.
 
 ## How coding agents use SlopCop in other projects
 
